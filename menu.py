@@ -5,7 +5,8 @@ import pandas as pd
 import streamlit as st
 
 
-# Foto dipilih menurut kategori agar visual kartu tidak menampilkan barang yang keliru.
+# Images.unsplash.com IDs are assigned per item for product-specific photos.
+# If a remote image fails, the card falls back to a real category photo.
 CATEGORY_PHOTOS = {
     "Makanan & Minuman": "photo-1555396273-367ea4eb4db5",
     "Sembako": "photo-1542838132-92c53300491e",
@@ -13,7 +14,11 @@ CATEGORY_PHOTOS = {
     "Elektronik": "photo-1519389950473-47ba0277781c",
     "Perawatan": "photo-1584308666744-24d5c474f2ae",
 }
-
+PRODUCT_PHOTOS = {
+    "beras": "photo-1586201375761-838650e01c8b",
+    "gula": "photo-1581441363689-1f3c3c414635",
+    "air-mineral": "photo-1602143407151-7111542de6e8",
+}
 PRODUCTS = [
     ("kopi-susu", "Kopi Susu Gula Aren", "Makanan & Minuman", 18000, "☕", "Favorit"),
     ("matcha", "Matcha Latte", "Makanan & Minuman", 22000, "🍵", "Baru"),
@@ -41,17 +46,17 @@ PRODUCTS = [
     ("vitamin", "Vitamin C Tablet", "Perawatan", 28000, "💊", ""),
 ]
 PRODUCT_BY_ID = {
-    item[0]: {"id": item[0], "name": item[1], "category": item[2], "price": item[3], "emoji": item[4], "tag": item[5]}
-    for item in PRODUCTS
+    row[0]: {"id": row[0], "name": row[1], "category": row[2], "price": row[3], "emoji": row[4], "tag": row[5]}
+    for row in PRODUCTS
 }
-CATEGORIES = ["Semua produk"] + list(dict.fromkeys(item[2] for item in PRODUCTS))
+CATEGORIES = ["Semua produk"] + list(dict.fromkeys(row[2] for row in PRODUCTS))
 
 
 def rupiah(value):
     return f"Rp {value:,.0f}".replace(",", ".")
 
 
-def image_url(photo_id, width=1400):
+def image_url(photo_id, width=900):
     return f"https://images.unsplash.com/{photo_id}?auto=format&fit=crop&w={width}&q=85"
 
 
@@ -65,49 +70,48 @@ def inject_menu_css():
     st.markdown(f"""
     <style>
       :root {{{palette}}}
-      .stApp {{background:var(--paper)!important;color:var(--ink)!important;transition:background .5s ease,color .4s ease}}
-      [data-testid="stHeader"] {{background:var(--paper)!important}}
-      [data-testid="stSidebar"] {{background:var(--surface)!important;border-right:1px solid var(--line)!important}}
-      .block-container {{max-width:1500px;padding-top:2rem;padding-bottom:3rem}}
-      h1,h2,h3,h4 {{color:var(--ink)!important;letter-spacing:-.03em}}
-      p,label,[data-testid="stCaptionContainer"] {{color:var(--subtle)!important}}
-      .brand-lockup {{display:flex;align-items:center;gap:12px;padding:8px 4px 20px}}
-      .brand-mark {{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:var(--soft);font-size:24px}}
-      .brand-name {{font-size:19px;font-weight:800;color:var(--ink)}} .brand-caption {{color:var(--muted);font-size:12px}}
-      .cinema {{height:245px;position:relative;overflow:hidden;border-radius:24px;margin:4px 0 24px;background:#183f32;box-shadow:0 12px 35px rgba(0,0,0,.2)}}
-      .cinema img {{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.52);animation:cinema-pan 18s ease-in-out infinite alternate;transform:scale(1.04)}}
-      .cinema:after {{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,20,14,.78),rgba(8,20,14,.16) 85%);pointer-events:none}}
-      .cinema-copy {{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;justify-content:center;padding:30px 36px;animation:copy-in .8s ease both}}
-      .cinema-copy h1 {{color:#fff!important;font-size:32px;margin:8px 0}}
-      .cinema-copy p {{color:#f0f4ef!important;margin:0;max-width:600px}}
-      .kicker {{color:#d9f36a;font-size:11px;font-weight:800;letter-spacing:.15em}}
-      @keyframes cinema-pan {{from {{transform:scale(1.04) translateX(-1%)}} to {{transform:scale(1.13) translateX(1%)}}}}
-      @keyframes copy-in {{from {{opacity:0;transform:translateY(12px)}} to {{opacity:1;transform:translateY(0)}}}}
-      .section-eyebrow {{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}}
-      .product-card {{overflow:hidden;min-height:230px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .28s ease,box-shadow .3s ease,background .4s ease}}
-      .product-card:hover {{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.16)}}
-      .product-photo {{height:126px;width:100%;object-fit:cover;display:block;background:var(--surface2)}}
-      .product-info {{padding:12px 14px 14px}} .product-name {{font-size:13px;font-weight:750;color:var(--ink);min-height:34px;line-height:1.35}}
-      .product-category {{font-size:10px;color:var(--muted);margin:3px 0 7px}} .product-price {{font-size:14px;font-weight:800;color:var(--green)}}
-      .product-tag {{float:right;color:var(--green);background:var(--tag);border-radius:20px;padding:3px 7px;font-size:9px;font-weight:700}}
-      .stat-card,.cart-panel,.empty-state,[data-testid="stMetric"] {{background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:background .4s ease,border-color .4s ease}}
-      .stat-card {{padding:19px 21px;min-height:112px}} .stat-label {{color:var(--muted);font-size:12px;font-weight:700}} .stat-value {{color:var(--ink);font-size:24px;font-weight:800;margin-top:8px}}
-      .cart-panel {{padding:20px}} .cart-total {{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:18px;font-weight:800;color:var(--green)}}
-      .empty-state {{border-style:dashed;padding:32px 18px;text-align:center;color:var(--muted)}}
-      .stButton>button {{border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--green);font-weight:700;min-height:40px;transition:all .25s ease}}
-      .stButton>button:hover {{border-color:var(--green);background:var(--surface2);transform:translateY(-1px)}}
-      .stButton button[kind="primary"] {{background:#237a53;color:white;border-color:#237a53}}
-      .stTextInput input,.stNumberInput input,[data-baseweb="select"]>div {{border-radius:10px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}}
-      [data-testid="stDataFrame"] {{border:1px solid var(--line);border-radius:14px;overflow:hidden}}
-      [data-testid="stMetricLabel"],[data-testid="stMetricValue"] {{color:var(--ink)!important}}
-      @media(max-width:700px) {{.cinema{{height:195px}}.cinema-copy{{padding:22px}}.cinema-copy h1{{font-size:25px}}}}
-      @media(prefers-reduced-motion:reduce) {{*,*::before,*::after{{animation-duration:.01ms!important;transition-duration:.01ms!important}}}}
+      .stApp{{background:var(--paper)!important;color:var(--ink)!important;transition:background .45s ease,color .4s ease}}
+      [data-testid="stHeader"]{{background:var(--paper)!important}}
+      [data-testid="stSidebar"]{{background:var(--surface)!important;border-right:1px solid var(--line)!important}}
+      .block-container{{max-width:1500px;padding-top:2rem;padding-bottom:3rem}}
+      h1,h2,h3,h4{{color:var(--ink)!important;letter-spacing:-.03em}}
+      p,label,[data-testid="stCaptionContainer"]{{color:var(--subtle)!important}}
+      .brand-lockup{{display:flex;align-items:center;gap:12px;padding:8px 4px 20px}}
+      .brand-mark{{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:var(--soft);font-size:24px}}
+      .brand-name{{font-size:19px;font-weight:800;color:var(--ink)}}.brand-caption{{color:var(--muted);font-size:12px}}
+      .cinema{{height:230px;position:relative;overflow:hidden;border-radius:24px;margin:4px 0 24px;background:#183f32;box-shadow:0 12px 35px rgba(0,0,0,.2)}}
+      .cinema img{{width:100%;height:100%;object-fit:cover;display:block;filter:brightness(.52);animation:cinema-pan 18s ease-in-out infinite alternate;transform:scale(1.04)}}
+      .cinema:after{{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,20,14,.78),rgba(8,20,14,.16) 85%);pointer-events:none}}
+      .cinema-copy{{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;justify-content:center;padding:30px 36px;animation:copy-in .8s ease both}}
+      .cinema-copy h1{{color:#fff!important;font-size:32px;margin:8px 0}}.cinema-copy p{{color:#f0f4ef!important;margin:0;max-width:600px}}
+      .kicker{{color:#d9f36a;font-size:11px;font-weight:800;letter-spacing:.15em}}
+      @keyframes cinema-pan{{from{{transform:scale(1.04) translateX(-1%)}}to{{transform:scale(1.13) translateX(1%)}}}}
+      @keyframes copy-in{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
+      .section-eyebrow{{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}}
+      .product-card{{overflow:hidden;min-height:230px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .28s ease,box-shadow .3s ease,background .4s ease}}
+      .product-card:hover{{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.16)}}
+      .product-photo{{height:126px;width:100%;object-fit:cover;display:block;background:var(--surface2)}}.product-info{{padding:12px 14px 14px}}
+      .product-name{{font-size:13px;font-weight:750;color:var(--ink);min-height:34px;line-height:1.35}}
+      .product-category{{font-size:10px;color:var(--muted);margin:3px 0 7px}}.product-price{{font-size:14px;font-weight:800;color:var(--green)}}
+      .product-tag{{float:right;color:var(--green);background:var(--tag);border-radius:20px;padding:3px 7px;font-size:9px;font-weight:700}}
+      .stat-card,.cart-panel,.empty-state,[data-testid="stMetric"]{{background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:background .4s ease,border-color .4s ease}}
+      .stat-card{{padding:19px 21px;min-height:112px}}.stat-label{{color:var(--muted);font-size:12px;font-weight:700}}.stat-value{{color:var(--ink);font-size:24px;font-weight:800;margin-top:8px}}
+      .cart-panel{{padding:20px}}.cart-total{{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:18px;font-weight:800;color:var(--green)}}
+      .empty-state{{border-style:dashed;padding:32px 18px;text-align:center;color:var(--muted)}}
+      .stButton>button{{border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--green);font-weight:700;min-height:40px;transition:all .25s ease}}
+      .stButton>button:hover{{border-color:var(--green);background:var(--surface2);transform:translateY(-1px)}}
+      .stButton button[kind="primary"]{{background:#237a53;color:white;border-color:#237a53}}
+      .stTextInput input,.stNumberInput input,[data-baseweb="select"]>div{{border-radius:10px!important;background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}}
+      [data-testid="stDataFrame"]{{border:1px solid var(--line);border-radius:14px;overflow:hidden}}
+      [data-testid="stMetricLabel"],[data-testid="stMetricValue"]{{color:var(--ink)!important}}
+      @media(max-width:700px){{.cinema{{height:190px}}.cinema-copy{{padding:22px}}.cinema-copy h1{{font-size:25px}}}}
+      @media(prefers-reduced-motion:reduce){{*,*::before,*::after{{animation-duration:.01ms!important;transition-duration:.01ms!important}}}}
     </style>""", unsafe_allow_html=True)
 
 
 def photo_banner(photo_id, kicker, title, copy):
     st.markdown(
-        f'<div class="cinema"><img src="{image_url(photo_id)}" alt="{html.escape(title)}">'
+        f'<div class="cinema"><img src="{image_url(photo_id, 1400)}" alt="{html.escape(title)}">'
         f'<div class="cinema-copy"><div class="kicker">{html.escape(kicker)}</div>'
         f'<h1>{html.escape(title)}</h1><p>{html.escape(copy)}</p></div></div>',
         unsafe_allow_html=True,
@@ -115,10 +119,16 @@ def photo_banner(photo_id, kicker, title, copy):
 
 
 def product_card(product, show_tag=True):
-    photo = image_url(CATEGORY_PHOTOS[product["category"]], 700)
+    specific_photo = PRODUCT_PHOTOS.get(product["id"])
+    category_photo = CATEGORY_PHOTOS[product["category"]]
+    selected_photo = specific_photo or category_photo
+    fallback = image_url(category_photo, 900)
+    photo = image_url(selected_photo, 900)
     tag = f'<span class="product-tag">{html.escape(product["tag"])}</span>' if show_tag and product["tag"] else ""
     return (
-        f'<div class="product-card"><img class="product-photo" src="{photo}" alt="Foto kategori {html.escape(product["category"])}" loading="lazy">'
+        f'<div class="product-card"><img class="product-photo" src="{photo}" '
+        f'onerror="this.onerror=null;this.src=\'{fallback}\'" '
+        f'alt="{html.escape(product["name"])}" loading="lazy">'
         f'<div class="product-info"><div class="product-name">{html.escape(product["name"])} {tag}</div>'
         f'<div class="product-category">{html.escape(product["category"])}</div>'
         f'<div class="product-price">{rupiah(product["price"])}</div></div></div>'
@@ -152,20 +162,20 @@ def render_dashboard(get_db_connection, user_id, user_name):
         st.session_state["kasir_navigation"] = "Kasir / Produk"
         st.rerun()
     st.markdown("#### Produk pilihan hari ini")
-    for col, product in zip(st.columns(4), PRODUCTS[:4]):
+    for col, row in zip(st.columns(4), PRODUCTS[:4]):
         with col:
-            st.markdown(product_card(PRODUCT_BY_ID[product[0]], False), unsafe_allow_html=True)
+            st.markdown(product_card(PRODUCT_BY_ID[row[0]], False), unsafe_allow_html=True)
 
 
 def render_catalog(get_db_connection, user_id):
     photo_banner("photo-1542838132-92c53300491e", "KASIR • KATALOG PRODUK", "Pilih produk", "Temukan produk favorit pelanggan dan tambahkan langsung ke keranjang belanja.")
-    st.caption("Katalog contoh berisi 24 produk. Foto menampilkan visual kategori agar gambar tidak salah merepresentasikan barang tertentu.")
+    st.caption("Foto disesuaikan dengan produk untuk beras, gula pasir, dan air mineral; item lain menggunakan foto kategori.")
     search_col, category_col = st.columns([1.5, 1])
     with search_col:
         search = st.text_input("Cari produk", placeholder="Cari nama produk...", label_visibility="collapsed", key="product_search")
     with category_col:
         category = st.selectbox("Kategori", CATEGORIES, label_visibility="collapsed", key="product_category")
-    filtered = [PRODUCT_BY_ID[x[0]] for x in PRODUCTS if category == "Semua produk" or x[2] == category]
+    filtered = [PRODUCT_BY_ID[row[0]] for row in PRODUCTS if category == "Semua produk" or row[2] == category]
     if search.strip():
         term = search.strip().lower()
         filtered = [p for p in filtered if term in p["name"].lower() or term in p["category"].lower()]
@@ -204,8 +214,10 @@ def render_catalog(get_db_connection, user_id):
                 a, b, c = st.columns([1, 1, 2])
                 with a:
                     if st.button("−", key=f"minus_{product_id}", use_container_width=True):
-                        if qty <= 1: cart.pop(product_id, None)
-                        else: cart[product_id] = qty - 1
+                        if qty <= 1:
+                            cart.pop(product_id, None)
+                        else:
+                            cart[product_id] = qty - 1
                         st.rerun()
                 with b:
                     if st.button("＋", key=f"plus_{product_id}", use_container_width=True):
@@ -230,7 +242,7 @@ def render_catalog(get_db_connection, user_id):
                             with conn.cursor() as cur:
                                 for product_id, qty in cart.items():
                                     p = PRODUCT_BY_ID[product_id]
-                                    cur.execute("""INSERT INTO transaksi_penjualan (user_id,tanggal,nama_pelanggan,nama_barang,kategori,harga_satuan,jumlah,total_harga,metode_pembayaran) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""", (user_id, date.today(), customer.strip(), p["name"], p["category"], p["price"], qty, p["price"]*qty, payment))
+                                    cur.execute("INSERT INTO transaksi_penjualan (user_id,tanggal,nama_pelanggan,nama_barang,kategori,harga_satuan,jumlah,total_harga,metode_pembayaran) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", (user_id, date.today(), customer.strip(), p["name"], p["category"], p["price"], qty, p["price"] * qty, payment))
                             conn.commit()
                             st.session_state["kasir_cart"] = {}
                             st.success("Transaksi berhasil disimpan!")
