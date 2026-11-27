@@ -5,8 +5,6 @@ import pandas as pd
 import streamlit as st
 
 
-# Images.unsplash.com IDs are assigned per item for product-specific photos.
-# If a remote image fails, the card falls back to a real category photo.
 CATEGORY_PHOTOS = {
     "Makanan & Minuman": "photo-1555396273-367ea4eb4db5",
     "Sembako": "photo-1542838132-92c53300491e",
@@ -14,39 +12,64 @@ CATEGORY_PHOTOS = {
     "Elektronik": "photo-1519389950473-47ba0277781c",
     "Perawatan": "photo-1584308666744-24d5c474f2ae",
 }
+
+# Foto khusus untuk produk yang perlu representasi paling akurat.
 PRODUCT_PHOTOS = {
+    "air-mineral": "photo-1602143407151-7111542de6e8",
     "beras": "photo-1586201375761-838650e01c8b",
     "gula": "photo-1581441363689-1f3c3c414635",
-    "air-mineral": "photo-1602143407151-7111542de6e8",
+    "kopi-susu": "photo-1509042239860-f550ce710b93",
+    "matcha": "photo-1515823064-d6e0c04616a7",
+    "croissant": "photo-1555507036-ab1f4038808a",
+    "roti-cokelat": "photo-1509440159596-0249088772ff",
+    "jus-jeruk": "photo-1600271886742-f049cd451bba",
+    "minyak": "photo-1474979266404-7eaacbcd87c5",
+    "telur": "photo-1506976785307-8732e854ad03",
+    "mi-instan": "photo-1569718212165-3a8278d5f624",
+    "susu": "photo-1563636619-e9143da7973b",
+    "kaos": "photo-1521572163474-6864f9cf17ab",
+    "totebag": "photo-1590874103328-eac38a683ce7",
+    "topi": "photo-1588850561407-ed78c282e89b",
+    "kaos-kaki": "photo-1582966772680-860e372bb558",
+    "earbuds": "photo-1505740420928-5e560c06d30e",
+    "charger": "photo-1583863788434-e58a66b1b0b6",
+    "mouse": "photo-1527814050087-3793815479db",
+    "kabel": "photo-1591290619762-c588f8c2f01e",
+    "sabun": "photo-1608248543803-ba4f8c70ae0b",
+    "sunscreen": "photo-1556229010-6c3f2c9ca5f8",
+    "shampoo": "photo-1522338242992-e1a54906a8da",
+    "vitamin": "photo-1571781926291-c477ebfd024b",
 }
+
 PRODUCTS = [
-    ("kopi-susu", "Kopi Susu Gula Aren", "Makanan & Minuman", 18000, "☕", "Favorit"),
-    ("matcha", "Matcha Latte", "Makanan & Minuman", 22000, "🍵", "Baru"),
-    ("croissant", "Croissant Butter", "Makanan & Minuman", 16000, "🥐", "Best seller"),
-    ("roti-cokelat", "Roti Cokelat", "Makanan & Minuman", 12000, "🍞", ""),
-    ("air-mineral", "Air Mineral 600 ml", "Makanan & Minuman", 5000, "💧", ""),
-    ("jus-jeruk", "Jus Jeruk Segar", "Makanan & Minuman", 15000, "🍊", "Segar"),
-    ("beras", "Beras Premium 5 kg", "Sembako", 76000, "🍚", "Hemat"),
-    ("minyak", "Minyak Goreng 1 L", "Sembako", 18500, "🫒", ""),
-    ("gula", "Gula Pasir 1 kg", "Sembako", 17000, "🧂", ""),
-    ("telur", "Telur Ayam 1 kg", "Sembako", 29500, "🥚", ""),
-    ("mi-instan", "Mi Instan Goreng", "Sembako", 3500, "🍜", "Favorit"),
-    ("susu", "Susu UHT 1 L", "Sembako", 21000, "🥛", ""),
-    ("kaos", "Kaos Basic Unisex", "Fashion", 89000, "👕", "Baru"),
-    ("totebag", "Totebag Kanvas", "Fashion", 45000, "👜", "Favorit"),
-    ("topi", "Topi Casual", "Fashion", 55000, "🧢", ""),
-    ("kaos-kaki", "Kaos Kaki 3 Pasang", "Fashion", 32000, "🧦", "Hemat"),
-    ("earbuds", "Earbuds Bluetooth", "Elektronik", 189000, "🎧", "Populer"),
-    ("charger", "Charger USB-C 20W", "Elektronik", 125000, "🔌", ""),
-    ("mouse", "Mouse Wireless", "Elektronik", 99000, "🖱️", "Baru"),
-    ("kabel", "Kabel Data USB-C", "Elektronik", 39000, "🔋", ""),
-    ("sabun", "Sabun Mandi 450 ml", "Perawatan", 18000, "🧴", ""),
-    ("sunscreen", "Sunscreen SPF 50", "Perawatan", 72000, "☀️", "Favorit"),
-    ("shampoo", "Shampoo Daily Care", "Perawatan", 32000, "🫧", ""),
-    ("vitamin", "Vitamin C Tablet", "Perawatan", 28000, "💊", ""),
+    ("kopi-susu", "Kopi Susu Gula Aren", "Makanan & Minuman", 18000, "Favorit"),
+    ("matcha", "Matcha Latte", "Makanan & Minuman", 22000, "Baru"),
+    ("croissant", "Croissant Butter", "Makanan & Minuman", 16000, "Best seller"),
+    ("roti-cokelat", "Roti Cokelat", "Makanan & Minuman", 12000, ""),
+    ("air-mineral", "Air Mineral 600 ml", "Makanan & Minuman", 5000, ""),
+    ("jus-jeruk", "Jus Jeruk Segar", "Makanan & Minuman", 15000, "Segar"),
+    ("beras", "Beras Premium 5 kg", "Sembako", 76000, "Hemat"),
+    ("minyak", "Minyak Goreng 1 L", "Sembako", 18500, ""),
+    ("gula", "Gula Pasir 1 kg", "Sembako", 17000, ""),
+    ("telur", "Telur Ayam 1 kg", "Sembako", 29500, ""),
+    ("mi-instan", "Mi Instan Goreng", "Sembako", 3500, "Favorit"),
+    ("susu", "Susu UHT 1 L", "Sembako", 21000, ""),
+    ("kaos", "Kaos Basic Unisex", "Fashion", 89000, "Baru"),
+    ("totebag", "Totebag Kanvas", "Fashion", 45000, "Favorit"),
+    ("topi", "Topi Casual", "Fashion", 55000, ""),
+    ("kaos-kaki", "Kaos Kaki 3 Pasang", "Fashion", 32000, "Hemat"),
+    ("earbuds", "Earbuds Bluetooth", "Elektronik", 189000, "Populer"),
+    ("charger", "Charger USB-C 20W", "Elektronik", 125000, ""),
+    ("mouse", "Mouse Wireless", "Elektronik", 99000, "Baru"),
+    ("kabel", "Kabel Data USB-C", "Elektronik", 39000, ""),
+    ("sabun", "Sabun Mandi 450 ml", "Perawatan", 18000, ""),
+    ("sunscreen", "Sunscreen SPF 50", "Perawatan", 72000, "Favorit"),
+    ("shampoo", "Shampoo Daily Care", "Perawatan", 32000, ""),
+    ("vitamin", "Vitamin C Tablet", "Perawatan", 28000, ""),
 ]
+
 PRODUCT_BY_ID = {
-    row[0]: {"id": row[0], "name": row[1], "category": row[2], "price": row[3], "emoji": row[4], "tag": row[5]}
+    row[0]: {"id": row[0], "name": row[1], "category": row[2], "price": row[3], "tag": row[4]}
     for row in PRODUCTS
 }
 CATEGORIES = ["Semua produk"] + list(dict.fromkeys(row[2] for row in PRODUCTS))
@@ -57,7 +80,7 @@ def rupiah(value):
 
 
 def image_url(photo_id, width=900):
-    return f"https://images.unsplash.com/{photo_id}?auto=format&fit=crop&w={width}&q=85"
+    return f"https://images.unsplash.com/{photo_id}?auto=format&fit=crop&w={width}&q=90"
 
 
 def inject_menu_css():
@@ -88,13 +111,13 @@ def inject_menu_css():
       @keyframes cinema-pan{{from{{transform:scale(1.04) translateX(-1%)}}to{{transform:scale(1.13) translateX(1%)}}}}
       @keyframes copy-in{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
       .section-eyebrow{{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}}
-      .product-card{{overflow:hidden;min-height:230px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .28s ease,box-shadow .3s ease,background .4s ease}}
+      .product-card{{overflow:hidden;min-height:245px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .28s ease,box-shadow .3s ease}}
       .product-card:hover{{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.16)}}
-      .product-photo{{height:126px;width:100%;object-fit:cover;display:block;background:var(--surface2)}}.product-info{{padding:12px 14px 14px}}
-      .product-name{{font-size:13px;font-weight:750;color:var(--ink);min-height:34px;line-height:1.35}}
-      .product-category{{font-size:10px;color:var(--muted);margin:3px 0 7px}}.product-price{{font-size:14px;font-weight:800;color:var(--green)}}
+      .product-photo{{height:140px;width:100%;object-fit:cover;display:block;background:var(--surface2)}}
+      .product-info{{padding:12px 14px 14px}}.product-name{{font-size:14px;font-weight:800;color:var(--ink);min-height:38px;line-height:1.35}}
+      .product-category{{font-size:11px;color:var(--muted);margin:3px 0 7px}}.product-price{{font-size:15px;font-weight:800;color:var(--green)}}
       .product-tag{{float:right;color:var(--green);background:var(--tag);border-radius:20px;padding:3px 7px;font-size:9px;font-weight:700}}
-      .stat-card,.cart-panel,.empty-state,[data-testid="stMetric"]{{background:var(--surface);border:1px solid var(--line);border-radius:18px;transition:background .4s ease,border-color .4s ease}}
+      .stat-card,.cart-panel,.empty-state,[data-testid="stMetric"]{{background:var(--surface);border:1px solid var(--line);border-radius:18px}}
       .stat-card{{padding:19px 21px;min-height:112px}}.stat-label{{color:var(--muted);font-size:12px;font-weight:700}}.stat-value{{color:var(--ink);font-size:24px;font-weight:800;margin-top:8px}}
       .cart-panel{{padding:20px}}.cart-total{{border-top:1px solid var(--line);margin-top:14px;padding-top:14px;font-size:18px;font-weight:800;color:var(--green)}}
       .empty-state{{border-style:dashed;padding:32px 18px;text-align:center;color:var(--muted)}}
@@ -119,11 +142,10 @@ def photo_banner(photo_id, kicker, title, copy):
 
 
 def product_card(product, show_tag=True):
-    specific_photo = PRODUCT_PHOTOS.get(product["id"])
+    specific = PRODUCT_PHOTOS.get(product["id"])
     category_photo = CATEGORY_PHOTOS[product["category"]]
-    selected_photo = specific_photo or category_photo
+    photo = image_url(specific or category_photo, 900)
     fallback = image_url(category_photo, 900)
-    photo = image_url(selected_photo, 900)
     tag = f'<span class="product-tag">{html.escape(product["tag"])}</span>' if show_tag and product["tag"] else ""
     return (
         f'<div class="product-card"><img class="product-photo" src="{photo}" '
@@ -169,12 +191,13 @@ def render_dashboard(get_db_connection, user_id, user_name):
 
 def render_catalog(get_db_connection, user_id):
     photo_banner("photo-1542838132-92c53300491e", "KASIR • KATALOG PRODUK", "Pilih produk", "Temukan produk favorit pelanggan dan tambahkan langsung ke keranjang belanja.")
-    st.caption("Foto disesuaikan dengan produk untuk beras, gula pasir, dan air mineral; item lain menggunakan foto kategori.")
+    st.caption("Foto produk telah disesuaikan satu per satu berdasarkan nama dan kategori.")
     search_col, category_col = st.columns([1.5, 1])
     with search_col:
         search = st.text_input("Cari produk", placeholder="Cari nama produk...", label_visibility="collapsed", key="product_search")
     with category_col:
         category = st.selectbox("Kategori", CATEGORIES, label_visibility="collapsed", key="product_category")
+
     filtered = [PRODUCT_BY_ID[row[0]] for row in PRODUCTS if category == "Semua produk" or row[2] == category]
     if search.strip():
         term = search.strip().lower()
@@ -210,7 +233,7 @@ def render_catalog(get_db_connection, user_id):
                 qty = cart[product_id]
                 line_total = qty * product["price"]
                 total += line_total
-                st.markdown(f"**{product['emoji']} {product['name']}**  \n{rupiah(product['price'])} × {qty} = **{rupiah(line_total)}**")
+                st.markdown(f"**{product['name']}**  \n{rupiah(product['price'])} × {qty} = **{rupiah(line_total)}**")
                 a, b, c = st.columns([1, 1, 2])
                 with a:
                     if st.button("−", key=f"minus_{product_id}", use_container_width=True):
@@ -258,7 +281,6 @@ def render_catalog(get_db_connection, user_id):
 
 def render_sales(get_db_connection, user_id, username):
     photo_banner("photo-1551836022-d5d88e9218df", "LAPORAN • PENJUALAN", "Riwayat transaksi", "Pantau performa penjualan dan unduh laporan toko kapan saja.")
-    st.caption("Transaksi yang ditampilkan hanya berasal dari akun kasir ini.")
     conn = get_db_connection()
     if not conn:
         return
@@ -278,12 +300,7 @@ def render_sales(get_db_connection, user_id, username):
     first, second = st.columns(2)
     first.metric("Jumlah transaksi", f"{len(df):,}".replace(",", "."))
     second.metric("Total penjualan", rupiah(df["Total Harga (Rp)"].sum()))
-    st.dataframe(df, use_container_width=True, hide_index=True, column_config={
-        "ID Transaksi": st.column_config.NumberColumn(format="%d"),
-        "Harga Satuan (Rp)": st.column_config.NumberColumn(format="Rp %d"),
-        "Total Harga (Rp)": st.column_config.NumberColumn(format="Rp %d"),
-        "Jumlah (Qty)": st.column_config.NumberColumn(format="%d pcs"),
-    })
+    st.dataframe(df, use_container_width=True, hide_index=True, column_config={"ID Transaksi": st.column_config.NumberColumn(format="%d"), "Harga Satuan (Rp)": st.column_config.NumberColumn(format="Rp %d"), "Total Harga (Rp)": st.column_config.NumberColumn(format="Rp %d"), "Jumlah (Qty)": st.column_config.NumberColumn(format="%d pcs")})
     st.download_button("⬇️ Unduh laporan CSV", data=df.to_csv(index=False).encode("utf-8-sig"), file_name=f"Laporan_Penjualan_{username}_{date.today():%Y%m%d}.csv", mime="text/csv")
 
 
