@@ -46,104 +46,130 @@ def hash_password(password: str) -> str:
 
 
 # ---------------------------------------------------------
-# TEMA LOGIN MODERN + MODE GELAP
+# TEMA LOGIN RED NOIR
 # ---------------------------------------------------------
 def inject_custom_css():
-    dark_mode = st.session_state.get("dark_mode", False)
+    dark_mode = st.session_state.get("dark_mode", True)
     if dark_mode:
         theme_css = """
-        .stApp { background:#111814 !important; color:#e7eee8 !important; }
-        [data-testid="stHeader"] { background:rgba(17,24,20,.9) !important; }
-        [data-testid="stSidebar"] { background:#18211b !important; border-right:1px solid #2a382e !important; }
-        [data-testid="stVerticalBlockBorderWrapper"] { background:#1b251e !important; border-color:#2b3a30 !important; }
+        .stApp {
+            background:
+                radial-gradient(ellipse at 50% 34%, rgba(127, 13, 30, .19), transparent 44%),
+                linear-gradient(180deg, #130608 0%, #080708 48%, #050506 100%) !important;
+            color:#f4f4f5 !important;
+        }
+        [data-testid="stHeader"] { background:rgba(5,5,6,.72) !important; }
+        [data-testid="stSidebar"] { background:#09090b !important; border-right:1px solid rgba(255,255,255,.08) !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { background:#111113 !important; border-color:#29292d !important; }
         [data-testid="stVerticalBlockBorderWrapper"] h1,
         [data-testid="stVerticalBlockBorderWrapper"] h2,
-        [data-testid="stVerticalBlockBorderWrapper"] h3 { color:#f0f5f0 !important; }
-        [data-testid="stVerticalBlockBorderWrapper"] label { color:#c2cec4 !important; }
-        [data-baseweb="tab-list"] { background:#1b251e !important; }
-        [data-baseweb="tab"] { color:#c2cec4 !important; }
-        [data-baseweb="tab"][aria-selected="true"] { color:#f0f5f0 !important; }
-        .stTextInput [data-baseweb="input"] > div { background:#202c24 !important; border-color:#3a4a3e !important; }
-        .stTextInput input { color:#f0f5f0 !important; }
-        .stTextInput input::placeholder { color:#aab8ad !important; opacity:1; }
-        [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li { color:#d5ded6; }
-        [data-testid="stAlert"] { background:#202c24; }
+        [data-testid="stVerticalBlockBorderWrapper"] h3 { color:#fafafa !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] label { color:#d4d4d8 !important; }
+        [data-baseweb="tab-list"] { background:rgba(255,255,255,.035) !important; border:1px solid rgba(255,255,255,.08); border-radius:12px; }
+        [data-baseweb="tab"] { color:#a1a1aa !important; }
+        [data-baseweb="tab"][aria-selected="true"] { color:#fff !important; }
+        .stTextInput [data-baseweb="input"] > div { background:#101012 !important; border-color:#3f3f46 !important; }
+        .stTextInput input { color:#fafafa !important; }
+        .stTextInput input::placeholder { color:#a1a1aa !important; opacity:1; }
+        [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li { color:#d4d4d8; }
+        [data-testid="stAlert"] { background:#18181b; }
         """
     else:
         theme_css = """
-        .stApp { background:#f6f8f4 !important; color:#17211b !important; }
-        [data-testid="stHeader"] { background:rgba(246,248,244,.88) !important; }
-        [data-testid="stSidebar"] { background:#fff !important; border-right:1px solid #e8ece6 !important; }
-        [data-testid="stVerticalBlockBorderWrapper"] { background:#fff !important; border-color:#e2e8f0 !important; }
-        .stTextInput [data-baseweb="input"] > div { background:#F8FAFC !important; border:1px solid #CBD5E1 !important; }
-        .stTextInput input { color:#0F172A !important; }
-        .stTextInput input::placeholder { color:#64748B !important; opacity:1; }
+        .stApp { background:#f7f7f8 !important; color:#18181b !important; }
+        [data-testid="stHeader"] { background:rgba(247,247,248,.9) !important; }
+        [data-testid="stSidebar"] { background:#fff !important; border-right:1px solid #e4e4e7 !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { background:#fff !important; border-color:#e4e4e7 !important; }
+        [data-baseweb="tab-list"] { background:#f1f1f3 !important; border-radius:12px; }
+        [data-baseweb="tab"] { color:#52525b !important; }
+        [data-baseweb="tab"][aria-selected="true"] { color:#18181b !important; }
+        .stTextInput [data-baseweb="input"] > div { background:#fff !important; border:1px solid #d4d4d8 !important; }
+        .stTextInput input { color:#18181b !important; }
+        .stTextInput input::placeholder { color:#71717a !important; opacity:1; }
         """
 
     st.markdown(
         f"""
         <style>
-        .stApp {{ font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; transition:background-color .55s ease,color .4s ease; }}
+        @property --gradient-angle {{ syntax:"<angle>"; initial-value:0deg; inherits:false; }}
+        @keyframes red-border-spin {{ to {{ --gradient-angle:360deg; }} }}
+        @keyframes login-fade-up {{ from {{ opacity:0; transform:translateY(14px); }} to {{ opacity:1; transform:translateY(0); }} }}
+
+        .stApp {{
+            font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif;
+            transition:background-color .45s ease,color .35s ease;
+            background-attachment:fixed !important;
+        }}
         [data-testid="stHeader"],[data-testid="stSidebar"],
         [data-baseweb="tab-list"],[data-baseweb="tab"],input,textarea,button {{
-            transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,transform .25s ease !important;
+            transition:background-color .3s ease,color .3s ease,border-color .3s ease,box-shadow .3s ease,transform .25s ease !important;
         }}
         .block-container {{ padding-top:2.5rem; padding-bottom:2rem; }}
+
         .login-hero {{
-            background:linear-gradient(130deg,#183f32,#237a53 70%,#79a94b);
-            color:#FFFFFF; border-radius:19px; padding:28px 30px; margin-bottom:22px;
-            box-shadow:0 12px 28px rgba(24,63,50,.16);
+            position:relative; isolation:isolate; overflow:hidden;
+            background:linear-gradient(135deg,rgba(24,12,15,.98),rgba(12,12,14,.97) 68%,rgba(38,10,16,.96));
+            color:#fff; border:1px solid rgba(255,255,255,.1); border-radius:20px;
+            padding:30px 32px; margin-bottom:22px;
+            box-shadow:0 20px 55px rgba(0,0,0,.32),0 0 42px rgba(239,35,60,.08);
+            animation:login-fade-up .65s ease both;
         }}
-        .login-hero h2 {{ color:#FFFFFF !important; text-align:left; font-size:27px; margin:0 0 8px; }}
-        .login-hero p {{ color:#FFFFFF !important; margin:0; font-size:14px; line-height:1.55; }}
-        .stTabs [data-baseweb="tab-list"] {{ gap:8px; }}
-        .stTabs [data-baseweb="tab"] {{ border-radius:10px; }}
-        .stTabs [data-baseweb="tab-panel"] {{ padding-top:1.1rem; background:transparent !important; }}
-        /* Form ditampilkan langsung di tab tanpa kartu/wrapper kosong. */
+        .login-hero::after {{
+            content:""; position:absolute; z-index:-1; width:230px; height:230px;
+            right:-80px; top:-130px; border-radius:50%;
+            background:radial-gradient(circle,rgba(239,35,60,.24),transparent 70%);
+        }}
+        .login-hero h2 {{ color:#fff !important; text-align:left; font-size:29px; letter-spacing:-.04em; margin:0 0 8px; }}
+        .login-hero p {{ color:#d4d4d8 !important; margin:0; font-size:14px; line-height:1.6; }}
+        .login-hero > div:first-child {{ filter:drop-shadow(0 0 12px rgba(239,35,60,.5)); }}
+
+        .stTabs [data-baseweb="tab-list"] {{ gap:8px; padding:5px; }}
+        .stTabs [data-baseweb="tab"] {{ border-radius:9px; }}
+        .stTabs [data-baseweb="tab-panel"] {{ padding-top:1.15rem; background:transparent !important; }}
+        /* Form ditampilkan langsung di tab; hilangkan card/wrapper kosong. */
         .stTabs [data-testid="stVerticalBlockBorderWrapper"] {{
             background:transparent !important; border:0 !important; box-shadow:none !important;
         }}
         .stTabs [data-testid="stVerticalBlockBorderWrapper"] > div {{ background:transparent !important; }}
-        .stTextInput [data-baseweb="input"] > div {{ border-radius:8px; min-height:42px; }}
-        .stTextInput [data-baseweb="input"]:focus-within > div {{ border-color:#237a53 !important; box-shadow:0 0 0 3px rgba(35,122,83,.14) !important; }}
-        .stTextInput input {{ border-radius:8px; }}
-        .stButton > button {{ border-radius:8px; min-height:43px; font-weight:700; }}
+        .stTabs [data-baseweb="tab-panel"] h3 {{ color:#f4f4f5; font-size:clamp(22px,2.2vw,27px); line-height:1.25; letter-spacing:-.035em; }}
+        .stTextInput [data-baseweb="input"] > div {{ border-radius:9px; min-height:44px; }}
+        .stTextInput [data-baseweb="input"]:focus-within > div {{ border-color:#ef233c !important; box-shadow:0 0 0 3px rgba(239,35,60,.16) !important; }}
+        .stTextInput input {{ border-radius:9px; }}
+
+        .stButton > button {{ border-radius:10px; min-height:46px; font-weight:700; }}
         .stButton > button[kind="primary"] {{
+            --gradient-angle:0deg;
             position:relative; isolation:isolate; overflow:hidden;
-            background:linear-gradient(120deg,#183f32,#237a53 70%,#398b63);
-            border:0; color:#fff; box-shadow:0 5px 14px rgba(35,122,83,.2);
+            color:#fff !important; border:1px solid transparent !important;
+            border-radius:999px !important;
+            background:linear-gradient(#0b090a,#0b090a) padding-box,
+                conic-gradient(from var(--gradient-angle),transparent 0%,#ef233c 12%,#ff6476 24%,transparent 42%,transparent 100%) border-box !important;
+            box-shadow:0 8px 26px rgba(239,35,60,.17);
+            animation:red-border-spin 3s linear infinite;
         }}
-        /* Liquid-style hover, adapted from abuayaan01's Uiverse component. */
         .stButton > button[kind="primary"]::before {{
-            content:""; position:absolute; z-index:-1; left:-25%; bottom:-235%;
-            width:150%; height:300%; border-radius:43%;
-            background:linear-gradient(100deg,rgba(121,169,75,.85),rgba(68,160,125,.8));
-            transition:bottom .55s cubic-bezier(.2,.8,.2,1);
+            content:""; position:absolute; inset:1px; z-index:-1; border-radius:inherit;
+            background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.5) .6px,transparent .8px);
+            background-size:5px 5px; opacity:.10; pointer-events:none;
         }}
-        .stButton > button[kind="primary"]:hover::before {{
-            bottom:-190%; animation:login-liquid 5s linear infinite;
-        }}
-        .stButton > button[kind="primary"] > div {{ position:relative; z-index:1; }}
         .stButton > button[kind="primary"]:hover {{
-            background:linear-gradient(120deg,#123629,#1d6947 70%,#307a56);
-            border:0; color:#fff; box-shadow:0 8px 18px rgba(35,122,83,.28); transform:translateY(-1px);
+            color:#fff !important; box-shadow:0 10px 32px rgba(239,35,60,.32),0 0 18px rgba(239,35,60,.14);
+            transform:translateY(-2px);
         }}
-        @keyframes login-liquid {{ from {{ transform:rotate(0deg); }} to {{ transform:rotate(360deg); }} }}
-        /* MIT License — copyright (c) 2023 Uiverse.io; component by abuayaan01: https://uiverse.io/abuayaan01/tall-mayfly-66 */
-        /* Batasi lebar form agar judul tetap utuh dan kolom terasa seimbang. */
+        .stButton > button[kind="primary"]:active {{ transform:translateY(0) scale(.99); }}
+
+        /* Batasi lebar agar form tetap terpusat dan judul tampil utuh. */
         div[data-testid="stHorizontalBlock"]:has(.login-hero) > div:nth-child(2) {{
-            width:100%; max-width:450px; flex:1 1 450px !important; margin-inline:auto;
+            width:100%; max-width:460px; flex:1 1 460px !important; margin-inline:auto;
         }}
-        .stTabs [data-baseweb="tab-panel"] h3 {{ font-size:clamp(22px, 2.2vw, 27px); line-height:1.25; }}
         @media (max-width:700px) {{
             .block-container {{ padding:1.25rem 1rem; }}
-            .login-hero {{ padding:24px 22px; }}
+            .login-hero {{ padding:25px 23px; }}
             div[data-testid="stHorizontalBlock"]:has(.login-hero) > div:nth-child(2) {{ max-width:none; }}
         }}
-        .theme-toggle-label {{ animation:themePop .45s cubic-bezier(.2,.8,.2,1); display:inline-block; }}
-        @keyframes themePop {{ 0% {{transform:scale(.88) rotate(-12deg);opacity:.45}} 65% {{transform:scale(1.12) rotate(5deg)}} 100% {{transform:scale(1) rotate(0);opacity:1}} }}
-        @media (prefers-reduced-motion: reduce) {{
-            *,*::before,*::after {{ animation-duration:.01ms !important; transition-duration:.01ms !important; }}
+        .theme-toggle-label {{ animation:login-fade-up .45s ease both; display:inline-block; }}
+        @media (prefers-reduced-motion:reduce) {{
+            *,*::before,*::after {{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }}
         }}
         {theme_css}
         </style>
@@ -155,7 +181,7 @@ def inject_custom_css():
 # ---------------------------------------------------------
 # INITIALISASI SESSION STATE
 # ---------------------------------------------------------
-for key, default in (("logged_in", False), ("user_id", None), ("nama", None), ("username", None), ("dark_mode", False)):
+for key, default in (("logged_in", False), ("user_id", None), ("nama", None), ("username", None), ("dark_mode", True)):
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -167,7 +193,7 @@ with st.sidebar:
         st.session_state["dark_mode"] = not dark_mode
         st.rerun()
     st.markdown(
-        f'<div class="theme-toggle-label" style="font-size:12px;color:#829087;padding:0 4px 8px">'
+        f'<div class="theme-toggle-label" style="font-size:12px;color:#a1a1aa;padding:0 4px 8px">'
         f'{"Mode gelap aktif" if dark_mode else "Mode terang aktif"}</div>',
         unsafe_allow_html=True,
     )
