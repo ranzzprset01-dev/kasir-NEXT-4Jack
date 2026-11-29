@@ -4,7 +4,7 @@ import streamlit as st
 
 
 def inject_glass_css():
-    """Apply a consistent translucent, teal-accented theme across app pages."""
+    """Apply a translucent, animated 3D glass theme across app pages."""
     dark = st.session_state.get("dark_mode", False)
     if dark:
         background = "radial-gradient(ellipse at 15% 0%, #164b46 0%, #101b20 42%, #0a1116 100%)"
@@ -38,22 +38,61 @@ def inject_glass_css():
           --glass-teal: #2af3c6;
           --glass-teal-dark: #10b99c;
           --glass-highlight: {highlight};
-          --glass-spring: cubic-bezier(.34,1.56,.64,1);
+          --glass-spring: cubic-bezier(.2,.8,.2,1);
         }}
         .stApp {{
+          position: relative;
+          isolation: isolate;
           background: {background} fixed !important;
           color: var(--glass-text) !important;
           font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
         }}
+        /* Floating light fields create a slow, dimensional background motion. */
+        .stApp::before {{
+          content: "";
+          position: fixed;
+          inset: -35%;
+          z-index: -1;
+          pointer-events: none;
+          background:
+            radial-gradient(ellipse at 20% 30%, rgba(42,243,198,.16), transparent 34%),
+            radial-gradient(ellipse at 78% 24%, rgba(71,164,255,.13), transparent 31%),
+            radial-gradient(ellipse at 64% 82%, rgba(146,105,255,.12), transparent 34%);
+          background-size: 130% 130%;
+          animation: glass-ambient-drift 20s ease-in-out infinite alternate;
+          transform: translate3d(0,0,0);
+        }}
+        @keyframes glass-ambient-drift {{
+          0% {{ transform: translate3d(-2%, -1%, 0) rotate(-2deg) scale(1); }}
+          50% {{ transform: translate3d(2%, 1%, 0) rotate(1deg) scale(1.04); }}
+          100% {{ transform: translate3d(-1%, 2%, 0) rotate(2deg) scale(1.08); }}
+        }}
         [data-testid="stHeader"] {{ background: transparent !important; }}
         [data-testid="stSidebar"] {{
+          position: relative;
+          overflow: hidden;
           background: var(--glass-bg) !important;
-          backdrop-filter: blur(22px) saturate(160%);
-          -webkit-backdrop-filter: blur(22px) saturate(160%);
+          backdrop-filter: blur(26px) saturate(170%);
+          -webkit-backdrop-filter: blur(26px) saturate(170%);
           border-right: 1px solid var(--glass-border) !important;
-          box-shadow: 12px 0 42px rgba(11, 42, 49, .08);
+          box-shadow: 16px 0 48px rgba(11, 42, 49, .18), inset -1px 0 0 var(--glass-highlight) !important;
+          transform: perspective(1200px) translateZ(0);
         }}
-        [data-testid="stSidebar"] > div {{ background: transparent !important; }}
+        [data-testid="stSidebar"]::before {{
+          content: "";
+          position: absolute;
+          inset: -20% -60%;
+          z-index: 0;
+          pointer-events: none;
+          background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.10) 48%, rgba(42,243,198,.08) 52%, transparent 62%);
+          transform: translateX(-45%) rotate(8deg);
+          animation: glass-sidebar-shine 12s ease-in-out infinite;
+        }}
+        @keyframes glass-sidebar-shine {{
+          0%, 20% {{ transform: translateX(-48%) rotate(8deg); opacity: .25; }}
+          65%, 100% {{ transform: translateX(48%) rotate(8deg); opacity: .8; }}
+        }}
+        [data-testid="stSidebar"] > div {{ background: transparent !important; position: relative; z-index: 1; }}
         h1,h2,h3,h4,h5,h6 {{ color: var(--glass-text) !important; }}
         p,label,[data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] {{ color: var(--glass-muted); }}
         .login-card, .product-card, .stat-card, .cart-panel, .empty-state,
@@ -79,34 +118,38 @@ def inject_glass_css():
           box-shadow: inset 0 1px 0 var(--glass-highlight), 0 20px 50px rgba(12,47,51,.18) !important;
         }}
         [data-testid="stSidebar"] [role="radiogroup"] {{
-          gap: 7px !important;
-          padding: 8px !important;
+          gap: 8px !important;
+          padding: 9px !important;
           border: 1px solid var(--glass-border) !important;
           border-radius: 24px !important;
           background: var(--glass-bg) !important;
           backdrop-filter: blur(22px) saturate(160%);
           -webkit-backdrop-filter: blur(22px) saturate(160%);
-          box-shadow: inset 0 1px 0 var(--glass-highlight), 0 12px 32px rgba(12,47,51,.10);
+          box-shadow: inset 0 1px 0 var(--glass-highlight), 0 16px 34px rgba(12,47,51,.16) !important;
+          transform: perspective(900px) rotateY(-2deg);
+          transform-origin: left center;
         }}
         [data-testid="stSidebar"] [role="radiogroup"] label {{
           min-height: 46px;
           padding: 9px 14px !important;
           border: 1px solid transparent;
-          border-radius: 999px !important;
+          border-radius: 16px !important;
           color: var(--glass-muted) !important;
-          transition: transform 420ms var(--glass-spring), background 240ms ease, box-shadow 240ms ease, color 240ms ease !important;
+          transform: perspective(700px) translateZ(0);
+          transition: transform 360ms var(--glass-spring), background 240ms ease, box-shadow 240ms ease, color 240ms ease !important;
         }}
         [data-testid="stSidebar"] [role="radiogroup"] label:hover {{
-          transform: translateX(3px);
-          background: rgba(42,243,198,.10) !important;
+          transform: perspective(700px) translate3d(5px,-2px,16px) rotateY(-2deg);
+          background: rgba(42,243,198,.12) !important;
           color: var(--glass-text) !important;
+          box-shadow: 0 10px 22px rgba(4,30,35,.18), inset 0 1px 0 var(--glass-highlight);
         }}
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{
           background: var(--glass-strong) !important;
           border-color: var(--glass-border) !important;
           color: var(--glass-text) !important;
-          box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 22px rgba(42,243,198,.28) !important;
-          transform: scale(1.02);
+          box-shadow: inset 0 1px 0 var(--glass-highlight), 0 10px 26px rgba(42,243,198,.20) !important;
+          transform: perspective(700px) translate3d(4px,0,12px) rotateY(-2deg);
         }}
         [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) [data-testid="stMarkdownContainer"] {{
           color: var(--glass-text) !important;
@@ -114,26 +157,31 @@ def inject_glass_css():
         }}
         .stButton > button, [data-testid="stDownloadButton"] button {{
           min-height: 42px;
-          border-radius: 999px !important;
+          border-radius: 16px !important;
           border: 1px solid var(--glass-border) !important;
           background: var(--glass-bg) !important;
           color: var(--glass-text) !important;
-          box-shadow: inset 0 1px 0 var(--glass-highlight);
+          box-shadow: 0 6px 0 rgba(6,42,45,.12), inset 0 1px 0 var(--glass-highlight), 0 12px 26px rgba(12,47,51,.10);
           backdrop-filter: blur(16px) saturate(160%);
           -webkit-backdrop-filter: blur(16px) saturate(160%);
           font-weight: 700 !important;
-          transition: transform 420ms var(--glass-spring), background 220ms ease, box-shadow 220ms ease !important;
+          transform: perspective(600px) translateY(0) rotateX(0);
+          transition: transform 240ms var(--glass-spring), background 220ms ease, box-shadow 220ms ease, border-color 220ms ease !important;
         }}
         .stButton > button:hover, [data-testid="stDownloadButton"] button:hover {{
-          transform: translateY(-2px) scale(1.015);
-          border-color: rgba(42,243,198,.65) !important;
-          box-shadow: inset 0 1px 0 var(--glass-highlight), 0 0 22px rgba(42,243,198,.22) !important;
+          transform: perspective(600px) translateY(-4px) rotateX(4deg) scale(1.015);
+          border-color: rgba(42,243,198,.70) !important;
+          box-shadow: 0 10px 0 rgba(6,42,45,.10), inset 0 1px 0 var(--glass-highlight), 0 0 26px rgba(42,243,198,.24) !important;
+        }}
+        .stButton > button:active, [data-testid="stDownloadButton"] button:active {{
+          transform: perspective(600px) translateY(2px) rotateX(-2deg) scale(.99);
+          box-shadow: 0 2px 0 rgba(6,42,45,.12), inset 0 2px 8px rgba(6,42,45,.12) !important;
         }}
         .stButton > button[kind="primary"] {{
-          background: #2af3c6 !important;
-          border-color: #2af3c6 !important;
+          background: linear-gradient(135deg, #51f8d3, #16cfb0) !important;
+          border-color: rgba(42,243,198,.8) !important;
           color: #062b2b !important;
-          box-shadow: 0 0 22px rgba(42,243,198,.50), inset 0 1px 0 rgba(255,255,255,.55) !important;
+          box-shadow: 0 7px 0 rgba(4,114,99,.28), 0 0 24px rgba(42,243,198,.38), inset 0 1px 0 rgba(255,255,255,.65) !important;
         }}
         .stTextInput input, .stNumberInput input, textarea,
         [data-baseweb="select"] > div {{
@@ -174,11 +222,15 @@ def inject_glass_css():
           background: rgba(42,243,198,.16) !important;
           border: 1px solid rgba(42,243,198,.26);
           box-shadow: 0 0 22px rgba(42,243,198,.16);
+          transform: perspective(500px) rotateY(-8deg) rotateX(5deg);
+          transition: transform 350ms var(--glass-spring), box-shadow 350ms ease;
         }}
+        .brand-mark:hover {{ transform: perspective(500px) rotateY(8deg) rotateX(-4deg) translateZ(8px); }}
         @media (max-width: 700px) {{
           .block-container {{ padding-top: 1.5rem !important; }}
           .login-card {{ padding: 20px !important; }}
           [data-testid="stSidebar"] [role="radiogroup"] label {{ min-height: 42px; }}
+          [data-testid="stSidebar"] [role="radiogroup"] {{ transform: none; }}
         }}
         @media (prefers-reduced-motion: reduce) {{
           *, *::before, *::after {{ animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }}
