@@ -111,7 +111,7 @@ def inject_menu_css():
       @keyframes cinema-pan{{from{{transform:scale(1.04) translateX(-1%)}}to{{transform:scale(1.13) translateX(1%)}}}}
       @keyframes copy-in{{from{{opacity:0;transform:translateY(12px)}}to{{opacity:1;transform:translateY(0)}}}}
       .section-eyebrow{{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}}
-      .product-card{{overflow:hidden;min-height:245px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .28s ease,box-shadow .3s ease}}
+      .product-card{{overflow:hidden;min-height:245px;background:var(--surface);border:1px solid var(--line);border-radius:18px;margin-bottom:8px;box-shadow:0 5px 18px rgba(0,0,0,.07);transition:transform .25s ease,box-shadow .25s ease}}
       .product-card:hover{{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.16)}}
       .product-photo{{height:140px;width:100%;object-fit:cover;display:block;background:var(--surface2)}}
       .product-info{{padding:12px 14px 14px}}.product-name{{font-size:14px;font-weight:800;color:var(--ink);min-height:38px;line-height:1.35}}
@@ -130,6 +130,77 @@ def inject_menu_css():
       @media(max-width:700px){{.cinema{{height:190px}}.cinema-copy{{padding:22px}}.cinema-copy h1{{font-size:25px}}}}
       @media(prefers-reduced-motion:reduce){{*,*::before,*::after{{animation-duration:.01ms!important;transition-duration:.01ms!important}}}}
     </style>""", unsafe_allow_html=True)
+
+
+def inject_quick_actions_css():
+    st.markdown("""
+    <style>
+      .quick-actions-wrap [data-testid="stHorizontalBlock"] {
+        display:grid !important;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:clamp(10px,2vw,24px);
+        align-items:stretch;
+      }
+      .quick-actions-wrap [data-testid="column"] { width:100% !important; min-width:0 !important; }
+      .quick-actions-wrap .stButton { height:100%; }
+      .quick-actions-wrap .stButton > button {
+        width:100%; min-height:130px; height:100%; padding:16px 10px;
+        display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px;
+        color:#fff !important; border:1px solid rgba(255,255,255,.18) !important;
+        border-radius:14px !important; font-size:16px; font-weight:700;
+        background:linear-gradient(145deg,#022c43,#053f5e) !important;
+        box-shadow:0 10px 25px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12) !important;
+        transform-style:preserve-3d;
+        transition:transform .4s cubic-bezier(.18,.9,.32,1),box-shadow .3s,filter .3s !important;
+      }
+      .quick-actions-wrap [data-testid="column"]:nth-child(2) .stButton > button { background:linear-gradient(145deg,#24104f,#3a0ca3) !important; }
+      .quick-actions-wrap [data-testid="column"]:nth-child(3) .stButton > button { background:linear-gradient(145deg,#5a3d00,#f59e0b) !important; }
+      .quick-actions-wrap [data-testid="column"]:nth-child(4) .stButton > button { background:linear-gradient(145deg,#004d40,#10b981) !important; }
+      .quick-actions-wrap .stButton > button:hover {
+        transform:rotateX(8deg) rotateY(-6deg) translateY(-5px) !important;
+        box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 18px rgba(6,182,212,.24) !important;
+        filter:brightness(1.12);
+      }
+      .quick-actions-wrap [data-testid="column"]:nth-child(2) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 18px rgba(124,58,237,.35) !important; }
+      .quick-actions-wrap [data-testid="column"]:nth-child(3) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 18px rgba(245,158,11,.35) !important; }
+      .quick-actions-wrap [data-testid="column"]:nth-child(4) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.45),0 0 18px rgba(16,185,129,.35) !important; }
+      .quick-actions-wrap .stButton > button:active { transform:translateY(2px) scale(.97) !important; }
+      .quick-actions-wrap .stButton > button:focus-visible { outline:3px solid rgba(255,255,255,.85) !important; outline-offset:3px; }
+      @media(max-width:760px) {
+        .quick-actions-wrap [data-testid="stHorizontalBlock"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .quick-actions-wrap .stButton > button { min-height:112px; }
+      }
+      @media(max-width:360px) {
+        .quick-actions-wrap [data-testid="stHorizontalBlock"] { grid-template-columns:1fr; }
+        .quick-actions-wrap .stButton > button { min-height:88px; }
+      }
+      @media(prefers-reduced-motion:reduce) {
+        .quick-actions-wrap .stButton > button { transition:none !important; }
+      }
+    </style>
+    """, unsafe_allow_html=True)
+
+
+def render_quick_actions():
+    inject_quick_actions_css()
+    st.markdown("#### Akses cepat")
+    st.markdown('<div class="quick-actions-wrap">', unsafe_allow_html=True)
+    columns = st.columns(4, gap="small")
+    actions = (
+        ("▶️", "Start", "Kasir / Produk"),
+        ("⭐", "Favorite", "Dashboard"),
+        ("✓", "Confirm", "Riwayat transaksi"),
+        ("⚙️", "Settings", None),
+    )
+    for column, (icon, label, destination) in zip(columns, actions):
+        with column:
+            if st.button(f"{icon}\n{label}", key=f"quick_action_{label.lower()}", use_container_width=True):
+                if destination:
+                    st.session_state["kasir_navigation"] = destination
+                else:
+                    st.session_state["dark_mode"] = not st.session_state.get("dark_mode", True)
+                st.rerun()
+    st.markdown("</div>", unsafe_allow_html=True)
 
 
 def photo_banner(photo_id, kicker, title, copy):
@@ -183,6 +254,7 @@ def render_dashboard(get_db_connection, user_id, user_name):
     if st.button("🛒 Buka kasir dan pilih produk", type="primary", use_container_width=True):
         st.session_state["kasir_navigation"] = "Kasir / Produk"
         st.rerun()
+    render_quick_actions()
     st.markdown("#### Produk pilihan hari ini")
     for col, row in zip(st.columns(4), PRODUCTS[:4]):
         with col:
@@ -265,7 +337,7 @@ def render_catalog(get_db_connection, user_id):
                             with conn.cursor() as cur:
                                 for product_id, qty in cart.items():
                                     p = PRODUCT_BY_ID[product_id]
-                                    cur.execute("INSERT INTO transaksi_penjualan (user_id,tanggal,nama_pelanggan,nama_barang,kategori,harga_satuan,jumlah,total_harga,metode_pembayaran) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", (user_id, date.today(), customer.strip(), p["name"], p["category"], p["price"], qty, p["price"] * qty, payment))
+                                    cur.execute("INSERT INTO transaksi_penjualan (user_id,tanggal,nama_pelanggan,nama_barang,kategori,harga_satuan,jumlah,total_harga,metode_pembayaran) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)", (user_id, date.today(), customer, p["name"], p["category"], p["price"], qty, qty * p["price"], payment))
                             conn.commit()
                             st.session_state["kasir_cart"] = {}
                             st.success("Transaksi berhasil disimpan!")
@@ -300,7 +372,7 @@ def render_sales(get_db_connection, user_id, username):
     first, second = st.columns(2)
     first.metric("Jumlah transaksi", f"{len(df):,}".replace(",", "."))
     second.metric("Total penjualan", rupiah(df["Total Harga (Rp)"].sum()))
-    st.dataframe(df, use_container_width=True, hide_index=True, column_config={"ID Transaksi": st.column_config.NumberColumn(format="%d"), "Harga Satuan (Rp)": st.column_config.NumberColumn(format="Rp %d"), "Total Harga (Rp)": st.column_config.NumberColumn(format="Rp %d"), "Jumlah (Qty)": st.column_config.NumberColumn(format="%d pcs")})
+    st.dataframe(df, use_container_width=True, hide_index=True, column_config={"ID Transaksi": st.column_config.NumberColumn(format="%d")})
     st.download_button("⬇️ Unduh laporan CSV", data=df.to_csv(index=False).encode("utf-8-sig"), file_name=f"Laporan_Penjualan_{username}_{date.today():%Y%m%d}.csv", mime="text/csv")
 
 
