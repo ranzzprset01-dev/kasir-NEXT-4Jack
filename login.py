@@ -98,30 +98,53 @@ def inject_custom_css():
         .login-hero p {{ color:#FFFFFF !important; margin:0; font-size:14px; line-height:1.55; }}
         .stTabs [data-baseweb="tab-list"] {{ gap:8px; }}
         .stTabs [data-baseweb="tab"] {{ border-radius:10px; }}
-        .stTabs [data-baseweb="tab-panel"] {{ padding-top:1.1rem; }}
+        .stTabs [data-baseweb="tab-panel"] {{ padding-top:1.1rem; background:transparent !important; }}
+        /* Form ditampilkan langsung di tab tanpa kartu/wrapper kosong. */
+        .stTabs [data-testid="stVerticalBlockBorderWrapper"] {{
+            background:transparent !important; border:0 !important; box-shadow:none !important;
+        }}
+        .stTabs [data-testid="stVerticalBlockBorderWrapper"] > div {{ background:transparent !important; }}
         .stTextInput [data-baseweb="input"] > div {{ border-radius:8px; min-height:42px; }}
+        .stTextInput [data-baseweb="input"]:focus-within > div {{ border-color:#237a53 !important; box-shadow:0 0 0 3px rgba(35,122,83,.14) !important; }}
         .stTextInput input {{ border-radius:8px; }}
         .stButton > button {{ border-radius:8px; min-height:43px; font-weight:700; }}
         .stButton > button[kind="primary"] {{
+            position:relative; isolation:isolate; overflow:hidden;
             background:linear-gradient(120deg,#183f32,#237a53 70%,#398b63);
             border:0; color:#fff; box-shadow:0 5px 14px rgba(35,122,83,.2);
         }}
+        /* Liquid-style hover, adapted from abuayaan01's Uiverse component. */
+        .stButton > button[kind="primary"]::before {{
+            content:""; position:absolute; z-index:-1; left:-25%; bottom:-235%;
+            width:150%; height:300%; border-radius:43%;
+            background:linear-gradient(100deg,rgba(121,169,75,.85),rgba(68,160,125,.8));
+            transition:bottom .55s cubic-bezier(.2,.8,.2,1);
+        }}
+        .stButton > button[kind="primary"]:hover::before {{
+            bottom:-190%; animation:login-liquid 5s linear infinite;
+        }}
+        .stButton > button[kind="primary"] > div {{ position:relative; z-index:1; }}
         .stButton > button[kind="primary"]:hover {{
             background:linear-gradient(120deg,#123629,#1d6947 70%,#307a56);
             border:0; color:#fff; box-shadow:0 8px 18px rgba(35,122,83,.28); transform:translateY(-1px);
         }}
-        /* Batasi lebar form tanpa mengubah rasio kolom pada layar lebar. */
+        @keyframes login-liquid {{ from {{ transform:rotate(0deg); }} to {{ transform:rotate(360deg); }} }}
+        /* MIT License — copyright (c) 2023 Uiverse.io; component by abuayaan01: https://uiverse.io/abuayaan01/tall-mayfly-66 */
+        /* Batasi lebar form agar judul tetap utuh dan kolom terasa seimbang. */
         div[data-testid="stHorizontalBlock"]:has(.login-hero) > div:nth-child(2) {{
-            max-width:450px; flex:1 1 450px !important; margin-inline:auto;
+            width:100%; max-width:450px; flex:1 1 450px !important; margin-inline:auto;
         }}
+        .stTabs [data-baseweb="tab-panel"] h3 {{ font-size:clamp(22px, 2.2vw, 27px); line-height:1.25; }}
         @media (max-width:700px) {{
             .block-container {{ padding:1.25rem 1rem; }}
             .login-hero {{ padding:24px 22px; }}
             div[data-testid="stHorizontalBlock"]:has(.login-hero) > div:nth-child(2) {{ max-width:none; }}
         }}
-        @keyframes themePop {{ 0% {{transform:scale(.88) rotate(-12deg);opacity:.45}} 65% {{transform:scale(1.12) rotate(5deg)}} 100% {{transform:scale(1) rotate(0);opacity:1}} }}
         .theme-toggle-label {{ animation:themePop .45s cubic-bezier(.2,.8,.2,1); display:inline-block; }}
-        @media (prefers-reduced-motion: reduce) {{ *,*::before,*::after {{ animation-duration:.01ms !important; transition-duration:.01ms !important; }} }}
+        @keyframes themePop {{ 0% {{transform:scale(.88) rotate(-12deg);opacity:.45}} 65% {{transform:scale(1.12) rotate(5deg)}} 100% {{transform:scale(1) rotate(0);opacity:1}} }}
+        @media (prefers-reduced-motion: reduce) {{
+            *,*::before,*::after {{ animation-duration:.01ms !important; transition-duration:.01ms !important; }}
+        }}
         {theme_css}
         </style>
         """,
