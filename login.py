@@ -55,13 +55,17 @@ def inject_custom_css():
         .stApp { background:#111814 !important; color:#e7eee8 !important; }
         [data-testid="stHeader"] { background:rgba(17,24,20,.9) !important; }
         [data-testid="stSidebar"] { background:#18211b !important; border-right:1px solid #2a382e !important; }
-        .login-card { background:#1b251e !important; border-color:#2b3a30 !important; color:#e7eee8 !important; }
-        .login-card h1,.login-card h2,.login-card h3,.login-card h4 { color:#f0f5f0 !important; }
-        .login-card p,.login-card label,.login-card [data-testid="stMarkdownContainer"] { color:#c2cec4 !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { background:#1b251e !important; border-color:#2b3a30 !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] h1,
+        [data-testid="stVerticalBlockBorderWrapper"] h2,
+        [data-testid="stVerticalBlockBorderWrapper"] h3 { color:#f0f5f0 !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] label { color:#c2cec4 !important; }
         [data-baseweb="tab-list"] { background:#1b251e !important; }
         [data-baseweb="tab"] { color:#c2cec4 !important; }
         [data-baseweb="tab"][aria-selected="true"] { color:#f0f5f0 !important; }
-        .stTextInput input,.stNumberInput input,[data-baseweb="select"] > div { background:#202c24 !important; color:#f0f5f0 !important; border-color:#3a4a3e !important; }
+        .stTextInput [data-baseweb="input"] > div { background:#202c24 !important; border-color:#3a4a3e !important; }
+        .stTextInput input { color:#f0f5f0 !important; }
+        .stTextInput input::placeholder { color:#aab8ad !important; opacity:1; }
         [data-testid="stMarkdownContainer"] p,[data-testid="stMarkdownContainer"] li { color:#d5ded6; }
         [data-testid="stAlert"] { background:#202c24; }
         """
@@ -70,26 +74,29 @@ def inject_custom_css():
         .stApp { background:#f6f8f4 !important; color:#17211b !important; }
         [data-testid="stHeader"] { background:rgba(246,248,244,.88) !important; }
         [data-testid="stSidebar"] { background:#fff !important; border-right:1px solid #e8ece6 !important; }
-        .login-card { background:#fff !important; border-color:#e8ece6 !important; color:#17211b !important; }
-        .stTextInput input,.stNumberInput input,[data-baseweb="select"] > div { background:#fff !important; color:#17211b !important; }
+        [data-testid="stVerticalBlockBorderWrapper"] { background:#fff !important; border-color:#e2e8f0 !important; }
+        .stTextInput [data-baseweb="input"] > div { background:#F8FAFC !important; border:1px solid #CBD5E1 !important; }
+        .stTextInput input { color:#0F172A !important; }
+        .stTextInput input::placeholder { color:#64748B !important; opacity:1; }
         """
 
     st.markdown(
         f"""
         <style>
         .stApp {{ font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; transition:background-color .55s ease,color .4s ease; }}
-        [data-testid="stHeader"],[data-testid="stSidebar"],.login-card,.product-card,.stat-card,.cart-panel,.empty-state,
+        [data-testid="stHeader"],[data-testid="stSidebar"],[data-testid="stVerticalBlockBorderWrapper"],
         [data-baseweb="tab-list"],[data-baseweb="tab"],input,textarea,button {{
-            transition:background-color .45s ease,color .4s ease,border-color .4s ease,box-shadow .4s ease,transform .25s ease !important;
+            transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,transform .25s ease !important;
         }}
         .block-container {{ padding-top:3rem; }}
-        .login-card {{ border:1px solid #e8ece6; border-radius:24px; padding:28px; box-shadow:0 18px 50px rgba(30,55,39,.08); }}
-        .login-hero {{ background:linear-gradient(130deg,#183f32,#237a53 70%,#79a94b); color:white; border-radius:19px; padding:26px; margin-bottom:22px; }}
-        .login-hero h2 {{ color:#fff; text-align:left; font-size:27px; margin:0 0 8px; }}
-        .login-hero p {{ color:#e0eee5; margin:0; font-size:14px; }}
-        .stButton > button {{ border-radius:11px; min-height:43px; font-weight:700; }}
-        .stButton > button[kind="primary"] {{ background:#237a53; border-color:#237a53; color:white; }}
-        .stTextInput input {{ border-radius:10px; }}
+        [data-testid="stVerticalBlockBorderWrapper"] {{ border-radius:18px !important; box-shadow:0 12px 32px rgba(30,55,39,.07); }}
+        .login-hero {{ background:linear-gradient(130deg,#183f32,#237a53 70%,#79a94b); color:#FFFFFF; border-radius:19px; padding:28px 30px; margin-bottom:22px; }}
+        .login-hero h2 {{ color:#FFFFFF !important; text-align:left; font-size:27px; margin:0 0 8px; }}
+        .login-hero p {{ color:#FFFFFF !important; margin:0; font-size:14px; line-height:1.55; }}
+        .stButton > button {{ border-radius:8px; min-height:43px; font-weight:700; }}
+        .stButton > button[kind="primary"] {{ background:linear-gradient(120deg,#183f32,#237a53 70%,#398b63); border:0; color:#fff; box-shadow:0 5px 14px rgba(35,122,83,.2); }}
+        .stButton > button[kind="primary"]:hover {{ background:linear-gradient(120deg,#123629,#1d6947 70%,#307a56); border:0; color:#fff; box-shadow:0 8px 18px rgba(35,122,83,.28); transform:translateY(-1px); }}
+        .stTextInput input {{ border-radius:8px; }}
         .stTabs [data-baseweb="tab-list"] {{ gap:8px; }}
         .stTabs [data-baseweb="tab"] {{ border-radius:10px; }}
         {theme_css}
@@ -132,7 +139,7 @@ if st.session_state["logged_in"]:
     # Inject after menu styling so the glass theme consistently wins on every view.
     inject_glass_css()
 else:
-    spacer_left, center, spacer_right = st.columns([1, 1.15, 1])
+    spacer_left, center, spacer_right = st.columns([1, 1.5, 1])
     with center:
         st.markdown(
             """<div class="login-hero"><div style="font-size:36px;margin-bottom:12px">🛍️</div>
@@ -142,68 +149,66 @@ else:
         tab_login, tab_register = st.tabs(["Masuk akun", "Buat akun"])
 
         with tab_login:
-            st.markdown('<div class="login-card">', unsafe_allow_html=True)
-            st.markdown("### Selamat datang kembali")
-            login_username = st.text_input("Username", key="login_username_input", placeholder="Username Anda")
-            login_password = st.text_input("Password", type="password", key="login_pass_input", placeholder="Password Anda")
-            if st.button("Masuk ke KasirPro", key="btn_login_submit", type="primary", use_container_width=True):
-                if not login_username or not login_password:
-                    st.warning("Mohon isi username dan password.")
-                else:
-                    conn = get_db_connection()
-                    if conn:
-                        try:
-                            with conn.cursor() as cursor:
-                                cursor.execute(
-                                    "SELECT id, nama, username FROM users WHERE username = %s AND password = %s",
-                                    (login_username, hash_password(login_password)),
-                                )
-                                user_data = cursor.fetchone()
-                            if user_data:
-                                st.session_state.update({
-                                    "logged_in": True,
-                                    "user_id": user_data[0],
-                                    "nama": user_data[1],
-                                    "username": user_data[2],
-                                })
-                                st.rerun()
-                            else:
-                                st.error("Username atau password salah. Silakan coba lagi.")
-                        except Exception as exc:
-                            st.error(f"Terjadi kesalahan saat verifikasi login: {exc}")
-                        finally:
-                            conn.close()
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown("### Selamat datang kembali")
+                login_username = st.text_input("Username", key="login_username_input", placeholder="Username Anda")
+                login_password = st.text_input("Password", type="password", key="login_pass_input", placeholder="Password Anda")
+                if st.button("Masuk ke KasirPro", key="btn_login_submit", type="primary", use_container_width=True):
+                    if not login_username or not login_password:
+                        st.warning("Mohon isi username dan password.")
+                    else:
+                        conn = get_db_connection()
+                        if conn:
+                            try:
+                                with conn.cursor() as cursor:
+                                    cursor.execute(
+                                        "SELECT id, nama, username FROM users WHERE username = %s AND password = %s",
+                                        (login_username, hash_password(login_password)),
+                                    )
+                                    user_data = cursor.fetchone()
+                                if user_data:
+                                    st.session_state.update({
+                                        "logged_in": True,
+                                        "user_id": user_data[0],
+                                        "nama": user_data[1],
+                                        "username": user_data[2],
+                                    })
+                                    st.rerun()
+                                else:
+                                    st.error("Username atau password salah. Silakan coba lagi.")
+                            except Exception as exc:
+                                st.error(f"Terjadi kesalahan saat verifikasi login: {exc}")
+                            finally:
+                                conn.close()
 
         with tab_register:
-            st.markdown('<div class="login-card">', unsafe_allow_html=True)
-            st.markdown("### Daftarkan kasir baru")
-            reg_nama = st.text_input("Nama lengkap", key="reg_nama_input", placeholder="Nama Anda")
-            reg_username = st.text_input("Username", key="reg_username_input", placeholder="Buat username")
-            reg_password = st.text_input("Password", type="password", key="reg_pass_input", placeholder="Buat password")
-            if st.button("Buat akun", key="btn_register_submit", type="primary", use_container_width=True):
-                if not reg_nama or not reg_username or not reg_password:
-                    st.warning("Semua kolom wajib diisi.")
-                else:
-                    conn = get_db_connection()
-                    if conn:
-                        try:
-                            with conn.cursor() as cursor:
-                                cursor.execute("SELECT id FROM users WHERE username = %s", (reg_username,))
-                                existing = cursor.fetchone()
-                                if existing:
-                                    st.error(f"Username '{reg_username}' sudah terdaftar.")
-                                else:
-                                    cursor.execute(
-                                        "INSERT INTO users (nama, username, password) VALUES (%s, %s, %s)",
-                                        (reg_nama, reg_username, hash_password(reg_password)),
-                                    )
-                                    conn.commit()
-                                    st.success("Akun berhasil dibuat. Silakan masuk melalui tab Masuk akun.")
-                        except Exception as exc:
-                            conn.rollback()
-                            st.error(f"Gagal melakukan pendaftaran: {exc}")
-                        finally:
-                            conn.close()
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                st.markdown("### Daftarkan kasir baru")
+                reg_nama = st.text_input("Nama lengkap", key="reg_nama_input", placeholder="Nama Anda")
+                reg_username = st.text_input("Username", key="reg_username_input", placeholder="Buat username")
+                reg_password = st.text_input("Password", type="password", key="reg_pass_input", placeholder="Buat password")
+                if st.button("Buat akun", key="btn_register_submit", type="primary", use_container_width=True):
+                    if not reg_nama or not reg_username or not reg_password:
+                        st.warning("Semua kolom wajib diisi.")
+                    else:
+                        conn = get_db_connection()
+                        if conn:
+                            try:
+                                with conn.cursor() as cursor:
+                                    cursor.execute("SELECT id FROM users WHERE username = %s", (reg_username,))
+                                    existing = cursor.fetchone()
+                                    if existing:
+                                        st.error(f"Username '{reg_username}' sudah terdaftar.")
+                                    else:
+                                        cursor.execute(
+                                            "INSERT INTO users (nama, username, password) VALUES (%s, %s, %s)",
+                                            (reg_nama, reg_username, hash_password(reg_password)),
+                                        )
+                                        conn.commit()
+                                        st.success("Akun berhasil dibuat. Silakan masuk melalui tab Masuk akun.")
+                            except Exception as exc:
+                                conn.rollback()
+                                st.error(f"Gagal melakukan pendaftaran: {exc}")
+                            finally:
+                                conn.close()
         inject_glass_css()
