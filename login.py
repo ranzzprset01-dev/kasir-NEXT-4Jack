@@ -178,6 +178,89 @@ def inject_custom_css():
     )
 
 
+def render_quick_actions():
+    """Render responsive, app-connected 3D shortcuts for signed-in users."""
+    st.markdown(
+        """
+        <style>
+        .st-key-quick-actions [data-testid="stHorizontalBlock"] {
+            display:grid !important;
+            grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:clamp(10px,2vw,24px);
+            align-items:stretch;
+        }
+        .st-key-quick-actions [data-testid="column"] { width:100% !important; min-width:0 !important; }
+        .st-key-quick-actions .stButton { height:100%; }
+        .st-key-quick-actions .stButton > button {
+            width:100%; min-height:130px; height:100%; padding:16px 10px;
+            display:flex; flex-direction:column; justify-content:center; align-items:center; gap:9px;
+            color:#fff !important; font-size:16px; font-weight:700;
+            border:1px solid rgba(255,255,255,.16) !important; border-radius:14px !important;
+            background:linear-gradient(145deg,#022c43,#053f5e) !important;
+            box-shadow:0 10px 25px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.12) !important;
+            transform-style:preserve-3d; perspective:1000px;
+            transition:transform .4s cubic-bezier(.18,.9,.32,1),box-shadow .3s,filter .3s !important;
+        }
+        .st-key-quick-actions [data-testid="column"]:nth-child(2) .stButton > button {
+            background:linear-gradient(145deg,#24104f,#3a0ca3) !important;
+        }
+        .st-key-quick-actions [data-testid="column"]:nth-child(3) .stButton > button {
+            background:linear-gradient(145deg,#5a3d00,#f59e0b) !important;
+        }
+        .st-key-quick-actions [data-testid="column"]:nth-child(4) .stButton > button {
+            background:linear-gradient(145deg,#004d40,#10b981) !important;
+        }
+        .st-key-quick-actions .stButton > button:hover {
+            transform:rotateX(8deg) rotateY(-6deg) translateY(-5px) !important;
+            box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 18px rgba(6,182,212,.2) !important;
+            filter:brightness(1.12);
+        }
+        .st-key-quick-actions [data-testid="column"]:nth-child(2) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 18px rgba(124,58,237,.35) !important; }
+        .st-key-quick-actions [data-testid="column"]:nth-child(3) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 18px rgba(245,158,11,.35) !important; }
+        .st-key-quick-actions [data-testid="column"]:nth-child(4) .stButton > button:hover { box-shadow:0 16px 30px rgba(0,0,0,.5),0 0 18px rgba(16,185,129,.35) !important; }
+        .st-key-quick-actions .stButton > button:active {
+            transform:translateY(2px) scale(.97) !important;
+            animation:quick-action-pulse .5s ease;
+        }
+        .st-key-quick-actions .stButton > button:focus-visible {
+            outline:3px solid rgba(255,255,255,.85) !important; outline-offset:3px;
+        }
+        @keyframes quick-action-pulse { 50% { filter:brightness(1.35); } }
+        @media(max-width:760px) {
+            .st-key-quick-actions [data-testid="stHorizontalBlock"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .st-key-quick-actions .stButton > button { min-height:112px; }
+        }
+        @media(max-width:360px) {
+            .st-key-quick-actions [data-testid="stHorizontalBlock"] { grid-template-columns:1fr; }
+            .st-key-quick-actions .stButton > button { min-height:88px; }
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .st-key-quick-actions .stButton > button { transition:none !important; }
+            .st-key-quick-actions .stButton > button:active { animation:none !important; }
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown("#### Akses cepat")
+    with st.container(key="quick-actions"):
+        columns = st.columns(4, gap="small")
+        actions = [
+            ("▶️", "Start", "Kasir / Produk"),
+            ("⭐", "Favorite", "Dashboard"),
+            ("✓", "Confirm", "Riwayat transaksi"),
+            ("⚙️", "Settings", None),
+        ]
+        for column, (icon, label, destination) in zip(columns, actions):
+            with column:
+                if st.button(f"{icon}\n{label}", key=f"quick_action_{label.lower()}", use_container_width=True):
+                    if destination:
+                        st.session_state["kasir_navigation"] = destination
+                    else:
+                        st.session_state["dark_mode"] = not st.session_state.get("dark_mode", True)
+                    st.rerun()
+
+
 # ---------------------------------------------------------
 # INITIALISASI SESSION STATE
 # ---------------------------------------------------------
@@ -207,6 +290,7 @@ if st.session_state["logged_in"]:
     menu.render_app(get_db_connection)
     # Inject after menu styling so the glass theme consistently wins on every view.
     inject_glass_css()
+    render_quick_actions()
 else:
     spacer_left, center, spacer_right = st.columns([1, 1.5, 1])
     with center:
