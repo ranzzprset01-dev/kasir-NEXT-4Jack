@@ -4,6 +4,7 @@ import psycopg2
 import streamlit as st
 
 import menu
+from glass_theme import inject_glass_css
 
 # ---------------------------------------------------------
 # KONFIGURASI HALAMAN
@@ -128,6 +129,8 @@ inject_custom_css()
 # ---------------------------------------------------------
 if st.session_state["logged_in"]:
     menu.render_app(get_db_connection)
+    # Inject after menu styling so the glass theme consistently wins on every view.
+    inject_glass_css()
 else:
     spacer_left, center, spacer_right = st.columns([1, 1.15, 1])
     with center:
@@ -203,3 +206,4 @@ else:
                         finally:
                             conn.close()
             st.markdown("</div>", unsafe_allow_html=True)
+        inject_glass_css()
